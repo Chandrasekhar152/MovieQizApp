@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telugu Movie Quiz App</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            margin-top: 50px;
+        }
+        .card {
+            margin-bottom: 20px;
+        }
+        .movie-poster {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .header {
+            background-color: #6f42c1;
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .card-img-top {
+            width: 100%;
+            height: 300px; /* Fixed height for consistency */
+            object-fit: cover; /* Ensures the image covers the area, cropping if necessary */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Our Telugu Movie Collection</h1>
+            <p>This data is coming directly from your Spring Boot backend!</p>
+            <p><a href="/login.html" class="btn btn-light btn-sm">Login</a> | <a href="/logout" class="btn btn-light btn-sm">Logout</a></p>
+        </div>
+
+        <div id="movie-list" class="row">
+            </div>
+
+        <div id="no-movies-message" class="alert alert-info text-center" role="alert" style="display: none;">
+            No movies found. Add some using Postman!
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            fetchMovies();
+        });
+
+        function fetchMovies() {
+            $.ajax({
+                url: '/api/movies',
+                method: 'GET',
+                success: function(movies) {
+                    const movieListDiv = $('#movie-list');
+                    movieListDiv.empty(); // Clear existing movies
+                    if (movies && movies.length > 0) {
+                        $('#no-movies-message').hide();
+                        movies.forEach(movie => {
+                            const movieCard = `
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <img src="${movie.posterUrl}" class="card-img-top" alt="${movie.title} Poster">
+                                        <div class="card-body">
+                                            <h5 class="card-title">${movie.title}</h5>
+                                            <p class="card-text"><strong>Director:</strong> ${movie.director}</p>
+                                            <p class="card-text"><strong>Release Year:</strong> ${movie.releaseYear}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            movieListDiv.append(movieCard);
+                        });
+                    } else {
+                        $('#no-movies-message').show();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("Error fetching movies:", error);
+                    // This error means the user is not authenticated for /api/movies
+                    // It's likely because /api/movies is not permitted to all users in SecurityConfig
+                    // Or, if it is permitted, then there's a backend issue.
+                    // For now, let's assume it's a security issue if the page redirects to login.
+                    if (xhr.status === 401 || xhr.status === 403) {
+                        $('#no-movies-message').text("You need to be logged in to view movies or movies are not configured for public access. Redirecting to login...").show();
+                        setTimeout(() => {
+                            window.location.href = '/login.html';
+                        }, 3000);
+                    } else {
+                        $('#no-movies-message').text("Failed to load movies. Please try again later.").show();
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

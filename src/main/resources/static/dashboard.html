@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CTK Capture, Test, Krush</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Define the main CTK Purple color for easy updates, refined from screenshot */
+        :root {
+            --ctk-purple-dark: #5B21B6; /* Based on user's previous input and visual check */
+            --ctk-purple-light-active-bg: #EAE6F3; /* Very light purple for active nav link background */
+            --ctk-purple-card-subtext: #9B70C8; /* A more desaturated purple for card subtext */
+            --ctk-purple-quiz-bar: #5B21B6; /* For score bar fill */
+
+            --page-bg: #F8F7FA; /* Exact background color from screenshot */
+            --card-bg: #FFFFFF; /* White card backgrounds */
+            --border-light: #E0E0E0; /* General light border color */
+            --shadow-light: rgba(0, 0, 0, 0.06); /* Lighter shadow for cards */
+            
+            --text-dark: #333333; /* Dark gray for main headings, values */
+            --text-medium: #666666; /* Medium gray for inactive links, card titles */
+            --text-light: #999999; /* Light gray for dates, descriptions, icon color */
+            --text-placeholder: #CCCCCC; /* Placeholder text in chart areas */
+
+            /* Specific category colors for tags and score bars, re-verified */
+            --category-bollywood: #A0522D; /* Sienna-like brown */
+            --category-south-indian: #4682B4; /* SteelBlue-like blue */
+            --category-modern: #6B8E23; /* OliveDrab-like green */
+            --category-music: #DAA520; /* Goldenrod-like yellow/orange */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--page-bg);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: var(--text-dark);
+            margin: 0;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Navbar Styles */
+        #navbar {
+            background-color: var(--card-bg);
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px var(--shadow-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+        #navbar .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--ctk-purple-dark);
+            display: flex;
+            align-items: center;
+        }
+        #navbar .logo svg {
+            margin-right: 0.5rem;
+            fill: var(--ctk-purple-dark);
+        }
+        #navbar .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+        #navbar .nav-links a, #navbar .nav-links button {
+            color: var(--text-medium);
+            font-weight: 500;
+            transition: color 0.2s ease, background-color 0.2s ease;
+            text-decoration: none;
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        #navbar .nav-links a:hover, #navbar .nav-links button:hover {
+            color: var(--ctk-purple-dark);
+        }
+        #navbar .nav-links a.active {
+            background-color: var(--ctk-purple-light-active-bg);
+            color: var(--ctk-purple-dark);
+            font-weight: 600;
+        }
+        #navbar .nav-links .logout-button {
+            color: var(--text-medium);
+        }
+        #navbar .nav-links .logout-button:hover {
+            color: #d32f2f; /* Red for logout hover */
+        }
+        #navbar .nav-links .logout-button i {
+            margin-right: 0.4rem;
+        }
+
+        /* Main Content Area */
+        main {
+            flex-grow: 1;
+            padding: 2.5rem; /* Increased padding to match screenshot margins */
+            max-width: 1280px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Dashboard Header */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+        }
+        .dashboard-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0;
+        }
+        .dashboard-header .last-updated {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .dashboard-header .last-updated i {
+            color: var(--text-light);
+        }
+
+        /* Summary Cards Grid */
+        .card-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            grid-template-columns: repeat(1, 1fr);
+        }
+        @media (min-width: 768px) {
+            .card-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 8px var(--shadow-light);
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            position: relative;
+        }
+        .card-title {
+            font-size: 0.95rem;
+            color: var(--text-medium);
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+        }
+        .card-value {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.2rem;
+        }
+        .card-subtext {
+            font-size: 0.8rem;
+            color: var(--ctk-purple-card-subtext); /* Desaturated purple for subtext */
+        }
+        .card-icon {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            font-size: 1.2rem;
+            color: var(--text-light); /* Icons are medium-light gray in screenshot */
+        }
+        /* Specific card icon adjustments for the screenshot */
+        .card:nth-child(1) .card-icon { color: var(--text-light); } /* Info icon */
+        .card:nth-child(2) .card-icon { color: var(--text-light); } /* Chart line icon */
+        .card:nth-child(3) .card-icon { color: var(--text-light); } /* Trophy icon */
+
+
+        /* Charts Grid */
+        .chart-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            grid-template-columns: repeat(1, 1fr);
+        }
+        @media (min-width: 1024px) {
+            .chart-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .chart-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 8px var(--shadow-light);
+            border: 1px solid var(--border-light);
+        }
+        .chart-card-header {
+            text-align: left;
+            margin-bottom: 1.2rem;
+        }
+        .chart-card-header h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.2rem;
+        }
+        .chart-card-header p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* Performance Trend Chart (Placeholder) */
+        .performance-trend-chart-placeholder {
+            height: 200px;
+            background-color: var(--page-bg); /* Match page background for inner chart area */
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-placeholder); /* Very light gray text */
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 1px dashed var(--border-light);
+        }
+
+        /* Category Performance Chart (Placeholder) */
+        .category-performance-chart-placeholder {
+            height: 200px;
+            background-color: var(--page-bg); /* Match page background for inner chart area */
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-placeholder); /* Very light gray text */
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 1px dashed var(--border-light);
+        }
+
+        /* Recent Quiz History */
+        .recent-history-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 8px var(--shadow-light);
+            border: 1px solid var(--border-light);
+        }
+        .recent-history-card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.2rem;
+        }
+        .recent-history-card p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 1.2rem;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem 0;
+            border-bottom: 1px solid var(--separator-light);
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-item-left {
+            text-align: left;
+        }
+        .history-item-left .quiz-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        .history-item-left .quiz-date {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+        .history-item-right {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+        .history-item-right .quiz-category {
+            font-size: 0.75rem;
+            color: #ffffff; /* White text on colored background */
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.3rem;
+            font-weight: 600;
+        }
+        /* Specific category background colors from screenshot (re-evaluated and confirmed) */
+        .quiz-category.bollywood { background-color: var(--category-bollywood); }
+        .quiz-category.south-indian { background-color: var(--category-south-indian); }
+        .quiz-category.modern { background-color: var(--category-modern); }
+        .quiz-category.music { background-color: var(--category-music); }
+
+        .history-item-right .quiz-score {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        /* Progress bars within score */
+        .quiz-score .score-bar-container {
+            width: 50px;
+            height: 6px;
+            background-color: var(--border-light); /* Consistent with card border */
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .quiz-score .score-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            /* Applying gradient as seen in screenshot */
+            background: linear-gradient(to right, var(--ctk-purple-quiz-bar), rgba(91, 33, 182, 0.5));
+        }
+        /* Specific score bar fill colors for categories as gradients */
+        .quiz-score.bollywood .score-bar-fill { background: linear-gradient(to right, var(--category-bollywood), rgba(160, 82, 45, 0.5)); }
+        .quiz-score.south-indian .score-bar-fill { background: linear-gradient(to right, var(--category-south-indian), rgba(70, 130, 180, 0.5)); }
+        .quiz-score.modern .score-bar-fill { background: linear-gradient(to right, var(--category-modern), rgba(107, 142, 35, 0.5)); }
+        .quiz-score.music .score-bar-fill { background: linear-gradient(to right, var(--category-music), rgba(218, 165, 32, 0.5)); }
+
+
+        /* Footer */
+        footer {
+            width: 100%;
+            padding: 1rem;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.75rem;
+            margin-top: auto;
+            background-color: var(--page-bg); /* Match body background */
+            border-top: 1px solid var(--border-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav id="navbar">
+        <div class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h2v-6h-2v6zm0-8h2V7h-2v2z"/>
+            </svg>
+            CTK Capture, Test, Krush
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="quiz.html">Take Quiz</a>
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <button class="logout-button"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </nav>
+
+    <main>
+        <div class="dashboard-header">
+            <h1>Dashboard</h1>
+            <span class="last-updated"><i class="fas fa-calendar-alt"></i> Last updated: Today</span>
+        </div>
+
+        <!-- Summary Cards Grid -->
+        <div class="card-grid">
+            <div class="card">
+                <span class="card-icon"><i class="fas fa-info-circle"></i></span>
+                <p class="card-title">Total Quizzes</p>
+                <p class="card-value">4</p>
+                <p class="card-subtext">Completed this month</p>
+            </div>
+            <div class="card">
+                <span class="card-icon"><i class="fas fa-chart-line"></i></span>
+                <p class="card-title">Average Score</p>
+                <p class="card-value">75%</p>
+                <p class="card-subtext">+5% from last week</p>
+            </div>
+            <div class="card">
+                <span class="card-icon"><i class="fas fa-trophy"></i></span>
+                <p class="card-title">Best Score</p>
+                <p class="card-value">80%</p>
+                <p class="card-subtext">Personal best</p>
+            </div>
+        </div>
+
+        <!-- Charts Grid (Placeholders matching screenshot) -->
+        <div class="chart-grid">
+            <!-- Performance Trend Chart -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3>Performance Trend</h3>
+                    <p>Your quiz scores over time</p>
+                </div>
+                <div class="performance-trend-chart-placeholder">
+                    Performance Trend Chart
+                </div>
+            </div>
+
+            <!-- Category Performance Chart -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3>Category Performance</h3>
+                    <p>Performance by movie genre/category</p>
+                </div>
+                <div class="category-performance-chart-placeholder">
+                    Category Performance Chart
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Quiz History -->
+        <div class="recent-history-card">
+            <h3>Recent Quiz History</h3>
+            <p>Your latest quiz attempts and scores</p>
+
+            <div class="history-item">
+                <div class="history-item-left">
+                    <div class="quiz-title">Bollywood Classics</div>
+                    <div class="quiz-date">2024-01-15</div>
+                </div>
+                <div class="history-item-right">
+                    <span class="quiz-category bollywood">Bollywood</span>
+                    <span class="quiz-score bollywood">8/10 <div class="score-bar-container"><div class="score-bar-fill" style="width: 80%;"></div></div></span>
+                </div>
+            </div>
+            <div class="history-item">
+                <div class="history-item-left">
+                    <div class="quiz-title">South Indian Cinema</div>
+                    <div class="quiz-date">2024-01-14</div>
+                </div>
+                <div class="history-item-right">
+                    <span class="quiz-category south-indian">South Indian</span>
+                    <span class="quiz-score south-indian">6/8 <div class="score-bar-container"><div class="score-bar-fill" style="width: 75%;"></div></div></span>
+                </div>
+            </div>
+            <div class="history-item">
+                <div class="history-item-left">
+                    <div class="quiz-title">Modern Blockbusters</div>
+                    <div class="quiz-date">2024-01-13</div>
+                </div>
+                <div class="history-item-right">
+                    <span class="quiz-category modern">Modern</span>
+                    <span class="quiz-score modern">9/12 <div class="score-bar-container"><div class="score-bar-fill" style="width: 75%;"></div></div></span>
+                </div>
+            </div>
+            <div class="history-item">
+                <div class="history-item-left">
+                    <div class="quiz-title">Music & Songs</div>
+                    <div class="quiz-date">2024-01-12</div>
+                </div>
+                <div class="history-item-right">
+                    <span class="quiz-category music">Music</span>
+                    <span class="quiz-score music">7/10 <div class="score-bar-container"><div class="score-bar-fill" style="width: 70%;"></div></div></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2025 Indian Cinema Quiz. All rights reserved.
+    </footer>
+</body>
+</html>

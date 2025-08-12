@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Cinema Quiz</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Phosphor Icons for modern icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/dist/phosphor.js"></script>
+    <style>
+        /* Define consistent variables */
+        :root {
+            --ctk-purple-dark: #5B21B6; 
+            --ctk-purple-light-active-bg: #EAE6F3; 
+            --page-bg: #F8F7FA; 
+            --card-bg: #FFFFFF; 
+            --border-light: #E0E0E0; 
+            --shadow-light: rgba(0, 0, 0, 0.06); 
+            
+            --text-dark: #333333; 
+            --text-medium: #666666; 
+            --text-light: #999999; 
+            --icon-light: #CCCCCC; 
+            /* Category colors, as determined for dashboard */
+            --category-bollywood: #A0522D; 
+            --category-south-indian: #4682B4; 
+            --category-modern: #6B8E23; 
+            --category-music: #DAA520; 
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--page-bg);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: var(--text-dark);
+            margin: 0;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Navbar Styles (Consistent with Index and Dashboard) */
+        nav {
+            background-color: var(--card-bg);
+            padding: 1rem 2.5rem; /* Increased padding */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px var(--shadow-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .navbar-logo-text {
+            color: var(--ctk-purple-dark);
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .navbar-link {
+            color: var(--text-medium);
+            font-weight: 500;
+            transition: color 0.2s ease, background-color 0.2s ease;
+            text-decoration: none;
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .navbar-link:hover {
+            color: var(--ctk-purple-dark);
+            background-color: #f0f0f0;
+        }
+        .nav-item-active {
+            background-color: var(--ctk-purple-light-active-bg);
+            color: var(--ctk-purple-dark) !important;
+            font-weight: 600;
+            box-shadow: none;
+        }
+
+        main {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2.5rem; /* Consistent padding */
+            box-sizing: border-box;
+        }
+
+        .quiz-container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 8px var(--shadow-light);
+            border: 1px solid var(--border-light);
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+            box-sizing: border-box;
+            position: relative;
+        }
+        h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--ctk-purple-dark);
+            margin-bottom: 0.5rem;
+        }
+        .movie-selection button {
+            background-color: var(--ctk-purple-dark);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin: 0.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .movie-selection button:hover {
+            background-color: #4A1B8C; /* Slightly darker purple on hover */
+            transform: translateY(-2px);
+        }
+        .movie-selection button:active {
+            transform: translateY(0);
+        }
+        .movie-selection button.selected {
+            background-color: var(--ctk-purple-dark);
+            border: 3px solid #FFD700; /* Gold-like yellow for selected button border */
+        }
+
+        .question-counter-timer-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 1.5rem; /* Adjusted margin */
+            gap: 0.5rem;
+        }
+        .question-counter {
+            font-size: 1.1rem;
+            color: var(--text-medium);
+        }
+        .timer-progress-bar-container {
+            width: 80%;
+            max-width: 400px;
+            background-color: var(--border-light); /* Light gray for empty bar */
+            border-radius: 5px;
+            height: 10px;
+            overflow: hidden;
+        }
+        .timer-progress-bar-fill {
+            height: 100%;
+            width: 100%;
+            background-color: var(--ctk-purple-dark); /* Fill with main purple */
+            border-radius: 5px;
+            transition: width linear;
+        }
+        .question-card {
+            background-color: #fcfcfc; /* Very light background for question card */
+            padding: 1.8rem;
+            border-radius: 0.75rem; /* Consistent border radius */
+            box-shadow: 0 2px 8px var(--shadow-light);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-light);
+        }
+        .question-card p {
+            font-size: 1.3rem; /* Slightly smaller question text */
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+        }
+        .options-grid label {
+            display: block;
+            background-color: #F0F2F5; /* Lighter background for options */
+            color: var(--text-dark);
+            padding: 1rem 1.5rem;
+            border-radius: 0.6rem; /* Slightly less rounded than card */
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            border: 1px solid #D8D8D8; /* Lighter border for options */
+            position: relative;
+            padding-left: 2.5rem;
+        }
+        .options-grid label:hover:not(.selected-correct):not(.selected-incorrect) {
+            background-color: #e8e8e8;
+        }
+        .options-grid input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .options-grid label:before {
+            content: '';
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid var(--ctk-purple-dark);
+            border-radius: 50%;
+            background-color: #fff;
+            box-sizing: border-box;
+        }
+        .options-grid input[type="radio"]:checked + label:before {
+            background-color: var(--ctk-purple-dark);
+            border-color: var(--ctk-purple-dark);
+        }
+        .options-grid input[type="radio"]:checked + label:after {
+            content: '';
+            position: absolute;
+            left: 1.3rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0.4rem;
+            height: 0.4rem;
+            background-color: white;
+            border-radius: 50%;
+        }
+
+        /* Feedback Colors (Green/Red for correctness) */
+        .options-grid label.selected-correct {
+            background-color: #E8F5E9;
+            border-color: #A5D6A7;
+            color: #2E7D32;
+        }
+        .options-grid input[type="radio"]:checked + label.selected-correct:before {
+            background-color: #4CAF50;
+            border-color: #4CAF50;
+        }
+        .options-grid label.selected-incorrect {
+            background-color: #FFEBEE;
+            border-color: #EF9A9A;
+            color: #C62828;
+        }
+        .options-grid input[type="radio"]:checked + label.selected-incorrect:before {
+            background-color: #EF5350;
+            border-color: #EF5350;
+        }
+
+        .feedback-message {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            text-align: left;
+            padding-left: 1rem;
+        }
+        .feedback-message.correct {
+            color: #2E7D32;
+        }
+        .feedback-message.incorrect {
+            color: #C62828;
+        }
+
+        .action-button {
+            background-color: var(--ctk-purple-dark);
+            color: #ffffff;
+            padding: 0.8rem 2.2rem;
+            border-radius: 0.6rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            border: none;
+            cursor: pointer;
+            width: auto;
+            display: inline-block;
+            margin-top: 1.5rem;
+        }
+        .action-button:hover {
+            background-color: #4A1B8C;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+        .action-button:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #quizControls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        #quizControls .back-button {
+            background-color: #E0E0E0;
+            color: var(--text-dark);
+            padding: 0.7rem 1.4rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        #quizControls .back-button:hover {
+            background-color: #D3D3D3;
+        }
+
+        #resultSection {
+            margin-top: 2rem;
+            padding: 2rem;
+            background-color: #fcfcfc;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 2px 8px var(--shadow-light);
+        }
+        #resultSection h2 {
+            font-size: 2rem;
+            color: var(--ctk-purple-dark);
+            margin-bottom: 1rem;
+        }
+        #resultSection p {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+        }
+        #restartButton {
+            background-color: #4CAF50;
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 0.6rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            border: none;
+            cursor: pointer;
+        }
+        #restartButton:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+
+        /* Message Box Styling (Consistent) */
+        .message-box-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .message-box-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        .message-box-content {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+            border: 1px solid var(--border-light);
+        }
+        .message-box-overlay.visible .message-box-content {
+            transform: translateY(0);
+        }
+        .message-box-content p {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+        .message-box-content button {
+            background-color: var(--ctk-purple-dark);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        .message-box-content button:hover {
+            background-color: #4A1B8C;
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid var(--ctk-purple-dark);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive grid for options on larger screens */
+        @media (min-width: 640px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Footer */
+        footer {
+            width: 100%;
+            padding: 1.5rem; /* Consistent with index.html */
+            text-align: center;
+            color: #777; /* Gray text for footer */
+            font-size: 0.9rem; /* Consistent with index.html */
+            margin-top: auto;
+            background-color: #FFFFFF; /* Consistent with index.html */
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05); /* Consistent with index.html */
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav>
+        <div class="flex items-center space-x-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#5B21B6" viewBox="0 0 256 256"><path d="M224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM208,48H48V208H208V48Zm-24,80a8,8,0,0,0-8-8H168a8,8,0,0,0-8,8v8a8,8,0,0,0,8,8h8a8,8,0,0,0,8-8Zm-40-16a8,8,0,0,0-8-8H120a8,8,0,0,0-8,8v8a8,8,0,0,0,8,8h8a8,8,0,0,0,8-8Zm-40,16a8,8,0,0,0-8-8H80a8,8,0,0,0-8,8v8a8,8,0,0,0,8,8h8a8,8,0,0,0,8-8Z"></path></svg>
+            <span class="navbar-logo-text">CTK Capture, Test, Krush</span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="./index.html" class="navbar-link">Home</a>
+            <a href="./quiz.html" class="navbar-link active-link">Take Quiz</a>
+            <a href="./dashboard.html" class="navbar-link">Dashboard</a>
+            <a href="./logout" class="navbar-link flex items-center space-x-1">
+                <i class="ph-bold ph-sign-out text-lg"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="quiz-container">
+            <!-- Movie Selection Section (Initial view) -->
+            <div id="movieSelectionSection" class="movie-selection">
+                <h2>Select a Movie Category:</h2>
+                <div id="loadingSpinner" class="loader"></div>
+                <div id="movieButtons" class="flex flex-wrap justify-center gap-4">
+                    <!-- Movie buttons will be loaded here by JavaScript -->
+                </div>
+                <p id="movieLoadError" class="text-red-500 mt-4 hidden">Failed to load movie categories. Please ensure the backend server is running correctly.</p>
+            </div>
+
+            <!-- Quiz Section (hidden by default, shown after movie selection) -->
+            <div id="quizSection" class="quiz-section hidden">
+                <h2 id="quizMovieTitle"></h2>
+                <div class="question-counter-timer-wrapper">
+                    <span id="questionCounter" class="question-counter"></span>
+                    <div class="timer-progress-bar-container">
+                        <div id="timerProgressBarFill" class="timer-progress-bar-fill"></div>
+                    </div>
+                </div>
+                <div id="quizLoadingSpinner" class="loader"></div>
+                <form id="quizForm">
+                    <!-- Single question will be loaded here by JavaScript -->
+                </form>
+                <p id="feedbackMessage" class="feedback-message hidden"></p> <!-- Feedback message area -->
+                <p id="quizLoadError" class="text-red-500 mt-4 hidden">Failed to load questions. Please try selecting another movie or check server logs.</p>
+                <div id="quizControls" class="flex justify-between items-center w-full mt-4">
+                    <button id="backToMoviesButton" class="back-button">&leftarrow; Back to Movies</button>
+                    <button id="submitActionButton" class="action-button">Submit Answer</button>
+                </div>
+            </div>
+
+            <!-- Result Section (hidden by default, shown after quiz completion) -->
+            <div id="resultSection" class="hidden">
+                <h2>Quiz Completed!</h2>
+                <p>Your Score: <span id="userScore">0</span> / <span id="totalQuestions">0</span></p>
+                <button id="restartButton" class="action-button">Start New Quiz</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2025 Indian Cinema Quiz. All rights reserved.
+    </footer>
+
+    <!-- Message Box HTML -->
+    <div id="messageBoxOverlay" class="message-box-overlay">
+        <div class="message-box-content">
+            <p id="messageBoxText"></p>
+            <button id="messageBoxCloseButton">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Variables ---
+        let selectedMovie = null;
+        let questions = [];
+        let score = 0;
+        let currentQuestionIndex = 0;
+        let timerInterval = null;
+        let timeLeft = 0;
+        const QUIZ_TIME_PER_QUESTION = 30; // 30 seconds per question
+        let quizActive = false; // Flag to prevent multiple timer/submission calls
+
+        // --- DOM Elements ---
+        const movieSelectionSection = document.getElementById('movieSelectionSection');
+        const movieButtonsContainer = document.getElementById('movieButtons');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const movieLoadError = document.getElementById('movieLoadError');
+
+        const quizSection = document.getElementById('quizSection');
+        const quizMovieTitle = document.getElementById('quizMovieTitle');
+        const questionCounter = document.getElementById('questionCounter');
+        const timerProgressBarFill = document.getElementById('timerProgressBarFill');
+        const quizLoadingSpinner = document.getElementById('quizLoadingSpinner');
+        const quizForm = document.getElementById('quizForm');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const quizLoadError = document.getElementById('quizLoadError');
+        const submitActionButton = document.getElementById('submitActionButton'); // Main action button
+        const backToMoviesButton = document.getElementById('backToMoviesButton');
+
+        const resultSection = document.getElementById('resultSection');
+        const userScoreSpan = document.getElementById('userScore');
+        const totalQuestionsSpan = document.getElementById('totalQuestions');
+        const restartButton = document.getElementById('restartButton');
+
+        const messageBoxOverlay = document.getElementById('messageBoxOverlay');
+        const messageBoxText = document.getElementById('messageBoxText');
+        const messageBoxCloseButton = document.getElementById('messageBoxCloseButton');
+
+        // --- Helper Functions ---
+
+        /**
+         * Displays a custom message box instead of alert().
+         * @param {string} message The message to display.
+         */
+        function showMessageBox(message) {
+            messageBoxText.textContent = message;
+            messageBoxOverlay.classList.add('visible');
+        }
+
+        messageBoxCloseButton.addEventListener('click', () => {
+            messageBoxOverlay.classList.remove('visible');
+        });
+
+        /**
+         * Clears any active timer.
+         */
+        function clearTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        /**
+         * Starts the countdown timer for the current question.
+         * Updates a progress bar visually.
+         */
+        function startTimer() {
+            clearTimer(); // Ensure any previous timer is stopped
+            timeLeft = QUIZ_TIME_PER_QUESTION;
+
+            // Reset progress bar visually without transition for immediate appearance
+            timerProgressBarFill.style.transition = 'none';
+            timerProgressBarFill.style.width = '100%';
+            // Force reflow to apply 'none' transition before setting new transition
+            timerProgressBarFill.offsetHeight; // This line forces reflow
+            
+            // Apply transition and start shrinking
+            timerProgressBarFill.style.transition = `width ${QUIZ_TIME_PER_QUESTION}s linear`;
+            timerProgressBarFill.style.width = '0%'; // Start shrinking
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    clearTimer();
+                    console.log('Time out for current question.');
+                    processAnswer(true); // Process answer as timed out
+                }
+            }, 1000); // Update every second
+        }
+
+        /**
+         * Resets the quiz state to its initial values.
+         */
+        function resetQuizState() {
+            selectedMovie = null;
+            questions = [];
+            score = 0;
+            currentQuestionIndex = 0;
+            quizActive = false; // Reset quiz active flag
+            clearTimer();
+            quizForm.innerHTML = '';
+            feedbackMessage.classList.add('hidden');
+            feedbackMessage.textContent = '';
+            submitActionButton.textContent = 'Submit Answer';
+            submitActionButton.onclick = () => processAnswer(false);
+            submitActionButton.disabled = false;
+            resultSection.classList.add('hidden');
+            quizSection.classList.add('hidden');
+            movieSelectionSection.classList.remove('hidden');
+            Array.from(movieButtonsContainer.children).forEach(button => {
+                button.classList.remove('selected');
+            });
+            timerProgressBarFill.style.transition = 'none';
+            timerProgressBarFill.style.width = '100%';
+        }
+
+        /**
+         * Disables all radio buttons for the current question.
+         */
+        function disableQuestionOptions() {
+            const radioButtons = quizForm.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(radio => {
+                radio.disabled = true;
+                const label = document.querySelector(`label[for="${radio.id}"]`);
+                label.style.cursor = 'default'; // Change cursor to indicate disabled
+            });
+        }
+
+        /**
+         * Enables all radio buttons for the current question.
+         * Also ensures any previous feedback highlighting is cleared.
+         */
+        function enableQuestionOptions() {
+            const radioButtons = quizForm.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(radio => {
+                radio.disabled = false;
+                const label = document.querySelector(`label[for="${radio.id}"]`);
+                label.style.cursor = 'pointer'; // Reset cursor
+                label.classList.remove('selected-correct', 'selected-incorrect'); 
+            });
+        }
+
+        /**
+         * Adds visual feedback (green/red) to options based on correctness.
+         * Always highlights the correct answer in green.
+         * If user selected incorrectly, highlights their choice in red.
+         * @param {Object} currentQuestion The question object.
+         * @param {string} selectedValue The value of the user's selected option (or null if timed out/no selection).
+         */
+        function provideAnswerFeedback(currentQuestion, selectedValue) {
+            console.log("Feedback: Processing question ID:", currentQuestion.id);
+            console.log("Feedback: Correct Answer:", currentQuestion.correctAnswer);
+            console.log("Feedback: Selected Value (user's choice):", selectedValue);
+
+            const options = quizForm.querySelectorAll('input[type="radio"]');
+            let isCorrectlyAnsweredByUser = false;
+
+            options.forEach(radio => {
+                const label = document.querySelector(`label[for="${radio.id}"]`);
+                if (!label) {
+                    console.error("Feedback: Label not found for radio ID:", radio.id, ". This might cause visual issues.");
+                    return; 
+                }
+                
+                label.classList.remove('selected-correct', 'selected-incorrect');
+
+                if (radio.value === currentQuestion.correctAnswer) {
+                    label.classList.add('selected-correct');
+                    console.log("Feedback: Highlighting correct option (green):", radio.value);
+                    if (radio.value === selectedValue) {
+                        isCorrectlyAnsweredByUser = true;
+                        console.log("Feedback: User selected correctly.");
+                    }
+                } else if (radio.value === selectedValue) {
+                    label.classList.add('selected-incorrect');
+                    console.log("Feedback: Highlighting user's incorrect option (red):", radio.value);
+                }
+            });
+
+            feedbackMessage.classList.remove('hidden');
+            if (isCorrectlyAnsweredByUser) {
+                feedbackMessage.textContent = 'Correct Answer!';
+                feedbackMessage.classList.add('correct');
+                feedbackMessage.classList.remove('incorrect');
+                console.log("Feedback: Displaying 'Correct Answer!' message.");
+            } else {
+                feedbackMessage.textContent = `Wrong Answer. Correct: "${currentQuestion.correctAnswer}"`;
+                feedbackMessage.classList.add('incorrect');
+                feedbackMessage.classList.remove('correct');
+                console.log("Feedback: Displaying 'Wrong Answer.' message.");
+            }
+        }
+
+        // --- Quiz Flow Functions ---
+
+        /**
+         * Fetches movies from the backend and displays them as buttons.
+         */
+        async function fetchMovies() {
+            console.log("Frontend: Attempting to fetch movies...");
+            loadingSpinner.style.display = 'block';
+            movieLoadError.classList.add('hidden');
+            movieButtonsContainer.innerHTML = '';
+            try {
+                const response = await fetch('/api/movies');
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error(`Frontend: HTTP error! Status: ${response.status}, Details: ${errorText}`);
+                    throw new Error(`Failed to fetch movies: ${response.status} ${response.statusText}`);
+                }
+                const movies = await response.json();
+                console.log("Frontend: Movies fetched successfully:", movies);
+
+                if (movies.length === 0) {
+                    showMessageBox('No movie categories found. Please ensure the backend is running and data is initialized.');
+                    movieLoadError.classList.remove('hidden');
+                    movieLoadError.textContent = 'No movie categories found. Ensure backend is running and data is populated.';
+                    return;
+                }
+
+                movies.forEach(movie => {
+                    const button = document.createElement('button');
+                    button.textContent = movie.title;
+                    button.onclick = () => selectMovie(movie.title);
+                    movieButtonsContainer.appendChild(button);
+                });
+            } catch (error) {
+                console.error('Frontend: Error fetching movies:', error);
+                showMessageBox('Failed to load movie categories. Please check browser console and backend server logs.');
+                movieLoadError.classList.remove('hidden');
+            } finally {
+                loadingSpinner.style.display = 'none';
+            }
+        }
+
+        /**
+         * Handles movie selection, hides movie selection, and starts quiz.
+         * @param {string} movieName The title of the selected movie category.
+         */
+        async function selectMovie(movieName) {
+            console.log(`Frontend: Movie selected: ${movieName}`);
+            selectedMovie = movieName;
+
+            Array.from(movieButtonsContainer.children).forEach(button => {
+                if (button.textContent === movieName) {
+                    button.classList.add('selected');
+                } else {
+                    button.classList.remove('selected');
+                }
+            });
+
+            quizMovieTitle.textContent = movieName;
+            movieSelectionSection.classList.add('hidden');
+            quizSection.classList.remove('hidden');
+
+            score = 0;
+            currentQuestionIndex = 0;
+            feedbackMessage.classList.add('hidden');
+            feedbackMessage.textContent = '';
+            submitActionButton.textContent = 'Submit Answer';
+            submitActionButton.onclick = () => processAnswer(false);
+            submitActionButton.disabled = false;
+            quizActive = true; 
+
+            await fetchQuestions(movieName);
+        }
+
+        /**
+         * Fetches questions for the selected movie category.
+         * @param {string} movieName The title of the movie category.
+         */
+        async function fetchQuestions(movieName) {
+            console.log(`Frontend: Attempting to fetch questions for ${movieName}...`);
+            quizLoadingSpinner.style.display = 'block';
+            quizLoadError.classList.add('hidden');
+            quizForm.innerHTML = ''; 
+            try {
+                const response = await fetch(`/api/questions/category/${encodeURIComponent(movieName)}`);
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error(`Frontend: HTTP error! Status: ${response.status}, Details: ${errorText}`);
+                    throw new Error(`Failed to fetch questions: ${response.status} ${response.statusText}`);
+                }
+                const fetchedQuestions = await response.json(); 
+                questions = fetchedQuestions; 
+                console.log(`Frontend: Questions fetched for ${movieName}:`, questions);
+
+                if (questions.length === 0) {
+                    showMessageBox(`No questions found for ${movieName}. Please select another movie.`);
+                    quizLoadError.classList.remove('hidden');
+                    quizLoadError.textContent = `No questions found for ${movieName}.`;
+                    quizSection.classList.add('hidden');
+                    movieSelectionSection.classList.remove('hidden');
+                    quizActive = false;
+                    return;
+                }
+                displayCurrentQuestion();
+            }
+             catch (error) {
+                console.error('Frontend: Error fetching questions:', error);
+                showMessageBox(`Failed to load questions for ${movieName}. Please check browser console and backend server logs.`);
+                quizLoadError.classList.remove('hidden');
+                quizSection.classList.add('hidden');
+                movieSelectionSection.classList.remove('hidden');
+                quizActive = false;
+            } finally {
+                quizLoadingSpinner.style.display = 'none';
+            }
+        }
+
+        /**
+         * Displays the question at the currentQuestionIndex and starts the timer.
+         */
+        function displayCurrentQuestion() {
+            console.log(`Frontend: Displaying question index: ${currentQuestionIndex}`);
+            clearTimer(); 
+            quizForm.innerHTML = ''; 
+            feedbackMessage.classList.add('hidden'); 
+            feedbackMessage.textContent = ''; 
+
+            if (currentQuestionIndex >= questions.length) {
+                finishQuiz();
+                return;
+            }
+
+            // --- FIX IS HERE ---
+            quizActive = true; // IMPORTANT: Set quizActive to true when a new question is displayed
+
+            const q = questions[currentQuestionIndex];
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1}/${questions.length}`;
+
+            const questionCard = document.createElement('div');
+            questionCard.className = 'question-card';
+            questionCard.innerHTML = `
+                <p>${q.questionText}</p>
+                <div class="options-grid">
+                    <input type="radio" id="q${q.id}a" name="question_${q.id}" value="${q.optionA}" data-option="A">
+                    <label for="q${q.id}a">${q.optionA}</label>
+                    <input type="radio" id="q${q.id}b" name="question_${q.id}" value="${q.optionB}" data-option="B">
+                    <label for="q${q.id}b">${q.optionB}</label>
+                    <input type="radio" id="q${q.id}c" name="question_${q.id}" value="${q.optionC}" data-option="C">
+                    <label for="q${q.id}c">${q.optionC}</label>
+                    <input type="radio" id="q${q.id}d" name="question_${q.id}" value="${q.optionD}" data-option="D">
+                    <label for="q${q.id}d">${q.optionD}</label>
+                </div>
+            `;
+            quizForm.appendChild(questionCard);
+
+            submitActionButton.textContent = 'Submit Answer';
+            submitActionButton.onclick = () => processAnswer(false);
+            submitActionButton.disabled = false;
+            
+            enableQuestionOptions(); 
+            startTimer(); 
+        }
+
+        /**
+         * Processes the answer for the current question.
+         * This function is called when 'Submit Answer' is clicked or timer runs out.
+         * @param {boolean} timedOut True if the function was called because the timer ran out.
+         */
+        function processAnswer(timedOut = false) {
+            console.log("Process Answer: Called. Timed out?", timedOut);
+            if (!quizActive) {
+                console.log("Process Answer: Quiz not active, returning.");
+                return; 
+            }
+            quizActive = false; 
+
+            clearTimer(); 
+
+            const currentQuestion = questions[currentQuestionIndex];
+            const selectedOption = document.querySelector(`input[name="question_${currentQuestion.id}"]:checked`);
+
+            if (!selectedOption && !timedOut) {
+                console.log("Process Answer: No option selected and not timed out. Showing message.");
+                showMessageBox('Please select an answer before submitting.');
+                quizActive = true; 
+                startTimer(); 
+                return;
+            }
+
+            disableQuestionOptions(); 
+            submitActionButton.disabled = true; 
+
+            let isCorrect = false;
+            if (selectedOption && selectedOption.value === currentQuestion.correctAnswer) {
+                score++;
+                isCorrect = true;
+                console.log(`Question ${currentQuestionIndex + 1} correct! Current score: ${score}`);
+            } else if (timedOut) {
+                console.log(`Question ${currentQuestionIndex + 1} timed out. No answer chosen or incorrect. Correct answer was: ${currentQuestion.correctAnswer}`);
+            } else {
+                console.log(`Question ${currentQuestionIndex + 1} incorrect. Selected: ${selectedOption.value}. Correct: ${currentQuestion.correctAnswer}`);
+            }
+
+            provideAnswerFeedback(currentQuestion, selectedOption ? selectedOption.value : null);
+
+            setTimeout(() => {
+                console.log("Process Answer: Initiating auto-advance/finish.");
+                if (currentQuestionIndex === questions.length - 1) {
+                    finishQuiz(); 
+                } else {
+                    moveToNextQuestion(); 
+                }
+            }, 1500); 
+        }
+
+        /**
+         * Advances to the next question.
+         */
+        function moveToNextQuestion() {
+            currentQuestionIndex++;
+            displayCurrentQuestion();
+        }
+
+        /**
+         * Ends the quiz and displays the final score.
+         */
+        function finishQuiz() {
+            clearTimer();
+            userScoreSpan.textContent = score;
+            totalQuestionsSpan.textContent = questions.length;
+            quizSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+            console.log(`Quiz completed! Final Score: ${score}/${questions.length}`);
+            quizActive = false;
+        }
+
+        // --- Event Listeners ---
+        submitActionButton.addEventListener('click', () => processAnswer(false));
+        
+        backToMoviesButton.addEventListener('click', () => {
+            resetQuizState();
+            fetchMovies();
+        });
+        restartButton.addEventListener('click', () => {
+            resetQuizState();
+            fetchMovies();
+        });
+
+        // Initial load of movies when the page content is fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchMovies();
+            // Navbar active state logic - highlight current page based on URL
+            const navLinks = document.querySelectorAll('.navbar-link');
+            const currentPath = window.location.pathname.split('/').pop(); // Get filename
+
+            navLinks.forEach(link => {
+                const linkPath = link.getAttribute('href').split('/').pop();
+                if (linkPath === currentPath) {
+                    link.classList.add('nav-item-active');
+                } else {
+                    link.classList.remove('nav-item-active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
